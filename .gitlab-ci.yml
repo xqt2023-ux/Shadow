@@ -1,0 +1,23 @@
+image: ubuntu:18.04
+
+before_script:
+  - sed -i s/archive.ubuntu.com/mirrors.tuna.tsinghua.edu.cn/g /etc/apt/sources.list
+  - sed -i s/security.ubuntu.com/mirrors.tuna.tsinghua.edu.cn/g /etc/apt/sources.list
+  - export DEBIAN_FRONTEND=noninteractive
+  - apt update -y -qq && apt install -y -qq --no-install-recommends ca-certificates wget git python
+  - wget -q https://dl.min.io/client/mc/release/linux-amd64/mc -O /usr/bin/mc && chmod +x /usr/bin/mc
+  - mc alias set dd $DD_ENDPOINT $DD_AK $DD_SK --api S3v4
+  - git config --global user.email "mutate@aliyun.com"
+  - git config --global user.name "jun@gitlab-ci"
+
+update-url:
+  only:
+    - schedules
+  retry: 2
+  script:
+    - mc share download -r -E 168h --json dd/$DD_SHARED_FOLDER > response.list
+    - export REMOTE_REPO="$(echo "$CI_REPOSITORY_URL" | sed -e "s|.*@\(.*\)|https://oauth2:$TOKEN@\1|")"
+    - git checkout -b $CI_JOB_ID
+    - python scripts/update_runner_download_url.py -l response.list
+    - git add -u && git commit -m "auto update runner download url"
+    - git push $REMOTE_REPO $CI_JOB_ID:$CI_COMMIT_REF_NAME
