@@ -20,8 +20,6 @@ execute_process(COMMAND "chmod" "+x" "${runner_bin_path}")
 
 set(SHADOW_VERSION "" CACHE STRING "Shadow version string")
 if ("${SHADOW_VERSION}" STREQUAL "")
-  set(libshadow_name "libshadow-0.0.0")
-elseif ("${SHADOW_VERSION}" STREQUAL "latest")
   set(libshadow_name "libshadow-0.2.0")
 else ()
   set(libshadow_name "libshadow-${SHADOW_VERSION}")
