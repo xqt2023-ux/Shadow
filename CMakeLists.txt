@@ -14,7 +14,13 @@ find_os_arch(platform arch)
 set(runner_bin_name "runner_${platform}_${arch}")
 set(runner_bin_path "${PROJECT_SOURCE_DIR}/bin/${runner_bin_name}")
 
-file(DOWNLOAD "${${runner_bin_name}_url}" ${runner_bin_path})
+foreach (runner_bin_url ${${runner_bin_name}_url})
+  file(DOWNLOAD "${runner_bin_url}" ${runner_bin_path} STATUS status)
+  list(GET status 0 code)
+  if (${code} EQUAL 0)
+    break ()
+  endif ()
+endforeach ()
 
 execute_process(COMMAND "chmod" "+x" "${runner_bin_path}")
 

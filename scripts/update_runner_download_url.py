@@ -15,10 +15,21 @@ if __name__ == '__main__':
     parser.add_argument('--bucket', type=str, required=True)
     args = parser.parse_args()
 
-    client = Minio(args.endpoint, args.ak, args.sk)
+    url_map = {}
+    for n, endpoint in enumerate(args.endpoint.split('|')):
+        try:
+            client = Minio(endpoint, args.ak, args.sk, secure=n > 0)
+            for obj in client.list_objects(args.bucket, prefix='softwares/runner', recursive=True):
+                object_name = obj.object_name
+                name = object_name.split('/')[-1]
+                url = client.presigned_get_object(args.bucket, object_name, expires=datetime.timedelta(days=7))
+                if name in url_map:
+                    url_map[name].append(url)
+                else:
+                    url_map[name] = [url]
+        except:
+            continue
 
     with open('cmake/Config.cmake', 'w') as f:
-        for obj in client.list_objects(args.bucket, prefix='softwares/runner', recursive=True):
-            object_name = obj.object_name
-            url = client.presigned_get_object(args.bucket, object_name, expires=datetime.timedelta(days=7))
-            f.write('set({}_url "{}")\n'.format(object_name.split('/')[-1], url))
+        for name, urls in url_map.items():
+            f.write('set({}_url "{}")\n'.format(name, ';'.join(urls)))
