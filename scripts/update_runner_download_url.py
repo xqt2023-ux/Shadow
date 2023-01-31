@@ -15,13 +15,16 @@ if __name__ == '__main__':
     parser.add_argument('--bucket', type=str, required=True)
     args = parser.parse_args()
 
+    endpoints = args.endpoint.split('|')
+
     url_map = {}
-    for n, endpoint in enumerate(args.endpoint.split('|')):
+    for n, endpoint in enumerate(endpoints):
         try:
-            client = Minio(endpoint, args.ak, args.sk, secure=n > 0)
+            client = Minio(endpoint, args.ak, args.sk, secure=n == len(endpoints) - 1)
             for obj in client.list_objects(args.bucket, prefix='softwares/runner', recursive=True):
                 object_name = obj.object_name
                 name = object_name.split('/')[-1]
+                if '.' in name: continue
                 url = client.presigned_get_object(args.bucket, object_name, expires=datetime.timedelta(days=7))
                 if name in url_map:
                     url_map[name].append(url)
