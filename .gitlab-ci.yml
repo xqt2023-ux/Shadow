@@ -11,16 +11,11 @@ update-url:
   only:
     - schedules
   retry: 2
-  variables:
-    ATOM_PORT: $ATOM_PORT
-    ATOM_S3_SERVICE: $ATOM_S3_SERVICE
-  services:
-    - name: reg.supremind.info/algorithmteam/supreinfer/deploy/tunnel:atom-s3
-      alias: atom-s3
   script:
     - export REMOTE_REPO="$(echo "$CI_REPOSITORY_URL" | sed -e "s|.*@\(.*\)|https://oauth2:$TOKEN@\1|")"
     - git checkout -b $CI_JOB_ID
-    - python3 scripts/update_runner_download_url.py --endpoint $S3_ENDPOINT --ak $S3_AK --sk $S3_SK --bucket $S3_BUCKET
-    - sed -i s#atom-s3#$ATOM_S3_SERVICE#g cmake/Config.cmake
+    - python3 scripts/update_runner_download_url.py
+              --endpoint $S3_ENDPOINT --ak $S3_AK --sk $S3_SK --region $S3_REGION
+              --bucket $S3_BUCKET --object $S3_OBJECT
     - git add -u && git commit -m "auto update runner download url"
     - git push $REMOTE_REPO $CI_JOB_ID:$CI_COMMIT_REF_NAME
