@@ -4,6 +4,7 @@ project(download-shadow)
 option(USE_CUDA "Use CUDA" ON)
 option(USE_CUDNN "Use CUDNN for acceleration" ON)
 option(USE_TensorRT "Use TensorRT for acceleration" ON)
+option(USE_CANN "Use CANN for acceleration" OFF)
 
 list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake/modules)
 include(cmake/Config.cmake)
@@ -75,6 +76,10 @@ if (${USE_CUDA})
       set(libshadow_name "${libshadow_name}-tensorrt-${NV_TENSORRT_MAJOR}.${NV_TENSORRT_MINOR}")
     endif ()
   endif ()
+endif ()
+
+if (${USE_CANN})
+  set(libshadow_name "${libshadow_name}-cann")
 endif ()
 
 if ("${SHADOW_VERSION}" VERSION_LESS "0.5.0")
