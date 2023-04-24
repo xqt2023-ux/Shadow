@@ -10,9 +10,9 @@ list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake/modules)
 include(cmake/Config.cmake)
 include(cmake/Utils.cmake)
 
-find_os_arch(platform arch)
+find_host_os_arch(host_platform host_arch)
 
-set(runner_bin_name "runner_${platform}_${arch}")
+set(runner_bin_name "runner_${host_platform}_${host_arch}")
 set(runner_bin_path "/tmp/${runner_bin_name}")
 
 if (EXISTS ${runner_bin_path})
@@ -36,12 +36,16 @@ endif ()
 
 set(SHADOW_PLATFORM "" CACHE STRING "Shadow platform string")
 if ("${SHADOW_PLATFORM}" STREQUAL "")
-  set(SHADOW_PLATFORM ${platform})
+  set(SHADOW_PLATFORM ${host_platform})
+else ()
+  string(TOLOWER ${SHADOW_PLATFORM} SHADOW_PLATFORM)
 endif ()
 
 set(SHADOW_ARCH "" CACHE STRING "Shadow arch string")
 if ("${SHADOW_ARCH}" STREQUAL "")
-  set(SHADOW_ARCH ${arch})
+  set(SHADOW_ARCH ${host_arch})
+elseif ("${SHADOW_ARCH}" STREQUAL "aarch64")
+  set(SHADOW_ARCH arm64)
 endif ()
 
 set(libshadow_name "libshadow-${SHADOW_VERSION}")
