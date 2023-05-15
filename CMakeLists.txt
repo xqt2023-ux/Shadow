@@ -5,6 +5,7 @@ option(USE_CUDA "Use CUDA" ON)
 option(USE_CUDNN "Use CUDNN for acceleration" ON)
 option(USE_TensorRT "Use TensorRT for acceleration" ON)
 option(USE_CANN "Use CANN for acceleration" OFF)
+option(USE_MetaX "Use MetaX for acceleration" OFF)
 
 list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake/modules)
 include(cmake/Config.cmake)
@@ -84,6 +85,10 @@ endif ()
 
 if (${USE_CANN})
   set(libshadow_name "${libshadow_name}-cann")
+endif ()
+
+if (${USE_MetaX})
+  set(libshadow_name "${libshadow_name}-metax")
 endif ()
 
 if ("${SHADOW_VERSION}" VERSION_LESS "0.5.0")
