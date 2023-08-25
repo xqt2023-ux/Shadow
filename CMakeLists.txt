@@ -16,17 +16,8 @@ find_host_os_arch(host_platform host_arch)
 set(runner_bin_name "runner_${host_platform}_${host_arch}")
 set(runner_bin_path "/tmp/${runner_bin_name}")
 
-if (EXISTS ${runner_bin_path})
-  execute_process(COMMAND "${runner_bin_path}" "update")
-else ()
-  foreach (runner_bin_url ${${runner_bin_name}_url})
-    file(DOWNLOAD "${runner_bin_url}" ${runner_bin_path} STATUS status)
-    list(GET status 0 code)
-    if (${code} EQUAL 0)
-      break ()
-    endif ()
-  endforeach ()
-endif ()
+file(DOWNLOAD "https://git.supremind.info/api/v4/projects/4053/packages/generic/runner/0.1.0/${runner_bin_name}"
+              ${runner_bin_path} USERPWD "deploy:x5Dm2hmrznemxrs5MVTL")
 
 execute_process(COMMAND "chmod" "+x" "${runner_bin_path}")
 
